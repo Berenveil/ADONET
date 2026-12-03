@@ -1,6 +1,6 @@
 using Microsoft.Data.Sqlite;
 using System.Data;
-using Dapper;
+using System;
 
 using var connection = new SqliteConnection("Data Source=StoreDB.db;Foreign Keys=True;");
 connection.Open();
@@ -99,8 +99,11 @@ DataTable categoriesTable = dataSet.Tables["Categories"]!;
 DataTable productsTable = dataSet.Tables["Products"]!;
 
 var relation = new DataRelation(
-    "",
-)
+    "Categ_Prod",
+    categoriesTable.Columns["Id"]!,
+    productsTable.Columns["CategoryId"]!
+);
+dataSet.Relations.Add(relation);
 
 DataRow newProduct = productsTable.NewRow();
 
@@ -109,14 +112,23 @@ newProduct["Price"] = 180;
 newProduct["CategoryId"] = 1;
 
 productsTable.Rows.Add(newProduct);
-Console.WriteLine(newProduct.RowState);
+Console.WriteLine($"После обновы: {newProduct.RowState}");
 
-DataRow? product = productsTable.Rows.Find();
+DataRow? product = productsTable.Rows.Find(1);
 if (product != null)
 {
     product["Price"] = 200;
-    Console.WriteLine(product.RowState);
+    Console.WriteLine($"Произошло редактирование: {product.RowState}");
+}
+
+DataRow? product = productsTable.Rows.Find(2);
+if (product != null)
+{
+    product["Price"] = 200;
+    Console.WriteLine($"Произошло удаление: {product.RowState}");
 }
 
 var totalPrice = productsTable.Compute("SUM(Price)", "");
 Console.WriteLine($"Общая стоимость: {totalPrice}");
+
+
